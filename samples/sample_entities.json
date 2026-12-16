@@ -1,0 +1,22 @@
+[
+  {
+    "company_name": "Ms. AL HAYAT PHARMACEUTICALS LLC SP",
+    "country": "AE",
+    "notes": "UAE entity with honorific prefix"
+  },
+  {
+    "peppol_id": "0235:1049984741",
+    "country": "AE",
+    "notes": "Reverse lookup by short Peppol ID"
+  },
+  {
+    "peppol_id": "iso6523-actorid-upis::9930:de143454214",
+    "country": "DE",
+    "notes": "Reverse lookup by full URN Peppol ID"
+  },
+  {
+    "company_name": "SAP SE",
+    "country": "DE",
+    "notes": "Forward lookup"
+  }
+]

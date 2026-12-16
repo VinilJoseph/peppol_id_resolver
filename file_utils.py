@@ -68,7 +68,11 @@ def build_download_response(rows: list[dict], output_format: str) -> StreamingRe
 
     if fmt == "txt":
         lines = [
-            f"{r.get('input_company_name')} | {r.get('peppol_id') or 'NOT_FOUND'} | {r.get('matched_company_name') or ''}"
+            (
+                f"{r.get('input_company_name')} | {r.get('peppol_id') or 'NOT_FOUND'} | "
+                f"{r.get('matched_company_name') or ''} | {r.get('country_code') or ''} | "
+                f"SMP:{r.get('smp_active')} | PINT_AE:{r.get('supports_pint_ae')}"
+            )
             for r in rows
         ]
         return StreamingResponse(

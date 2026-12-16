@@ -11,3 +11,4 @@ uvicorn
 python-multipart
 openpyxl
 python-dotenv
+truststore
