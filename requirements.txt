@@ -1,0 +1,13 @@
+streamlit
+pandas
+nest_asyncio
+httpx
+pydantic
+langchain-core
+langchain-openai
+langgraph
+fastapi
+uvicorn
+python-multipart
+openpyxl
+python-dotenv
