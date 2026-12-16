@@ -1,8 +1,10 @@
 import asyncio
 import html
 import json
+import os
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 from agent import resolve_company_peppol
 from file_utils import parse_uploaded_companies, build_download_response
@@ -128,6 +130,27 @@ def _format_bool_label(val: bool | None) -> str:
     if val is False:
         return "No"
     return "—"
+
+
+def _init_analytics():
+    if "_tracked" in st.session_state:
+        return
+    code = os.getenv("GOATCOUNTER_CODE", "").strip()
+    if not code:
+        try:
+            code = str(st.secrets.get("GOATCOUNTER_CODE", "")).strip()
+        except Exception:
+            code = ""
+    if code:
+        st.session_state._tracked = True
+        safe_code = html.escape(code, quote=True)
+        components.html(
+            f'<script data-goatcounter="https://{safe_code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>',
+            height=0,
+        )
+
+
+_init_analytics()
 
 
 # --- Sidebar ---
