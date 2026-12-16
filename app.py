@@ -176,14 +176,29 @@ with tab_single:
                 else "Querying Peppol Directory directly..."
             )
             with st.spinner(spinner_msg):
-                match = run_async(
-                    resolve_company_peppol(
-                        company_name=company_input.strip(),
-                        country=country_input.strip() or None,
-                        extra_context=extra_input.strip(),
-                        use_llm=use_llm,
+                try:
+                    match = run_async(
+                        resolve_company_peppol(
+                            company_name=company_input.strip(),
+                            country=country_input.strip() or None,
+                            extra_context=extra_input.strip(),
+                            use_llm=use_llm,
+                        )
                     )
-                )
+                except Exception as exc:
+                    if use_llm:
+                        st.warning(f"AI Agent unavailable ({type(exc).__name__}). Falling back to direct Peppol Directory lookup.")
+                        match = run_async(
+                            resolve_company_peppol(
+                                company_name=company_input.strip(),
+                                country=country_input.strip() or None,
+                                extra_context=extra_input.strip(),
+                                use_llm=False,
+                            )
+                        )
+                    else:
+                        st.error(f"Lookup failed: {exc}")
+                        st.stop()
 
             m1, m2, m3 = st.columns(3)
             m1.metric("Peppol ID", match.peppol_id or "Not Found")
