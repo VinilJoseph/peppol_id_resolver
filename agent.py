@@ -68,24 +68,32 @@ Given a company name (and optional country or extra details):
 3. Compare returned entities against the requested company and country, then return the best match in the structured format.
 If nothing matches reliably, set confidence to 'not_found' and peppol_id to null."""
 
-api_key = os.getenv("OPENAI_API_KEY") or os.getenv("openrouter_api_key") or os.getenv("OPENROUTER_API_KEY")
-base_url = os.getenv("LLM_BASE_URL") or None
-model_name = os.getenv("LLM_MODEL") or "gpt-4o-mini"
-temperature = float(os.getenv("LLM_TEMPERATURE", "0"))
+_peppol_agent = None
 
-llm = ChatOpenAI(
-    model=model_name,
-    temperature=temperature,
-    api_key=api_key,
-    base_url=base_url,
-)
 
-peppol_agent = create_react_agent(
-    model=llm,
-    tools=[search_peppol_directory],
-    prompt=SYSTEM_PROMPT,
-    response_format=PeppolMatchResult,
-)
+def _get_peppol_agent():
+    global _peppol_agent
+    if _peppol_agent is None:
+        api_key = os.getenv("OPENAI_API_KEY") or os.getenv("openrouter_api_key") or os.getenv("OPENROUTER_API_KEY")
+        base_url = os.getenv("LLM_BASE_URL") or None
+        model_name = os.getenv("LLM_MODEL") or "gpt-4o-mini"
+        temperature = float(os.getenv("LLM_TEMPERATURE", "0"))
+        max_tokens = int(os.getenv("LLM_MAX_TOKENS", "512"))
+
+        llm = ChatOpenAI(
+            model=model_name,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            api_key=api_key,
+            base_url=base_url,
+        )
+        _peppol_agent = create_react_agent(
+            model=llm,
+            tools=[search_peppol_directory],
+            prompt=SYSTEM_PROMPT,
+            response_format=PeppolMatchResult,
+        )
+    return _peppol_agent
 
 
 _HONORIFICS_RE = re.compile(r"^\s*(ms\.?|mr\.?|mrs\.?|dr\.?)\s+", re.IGNORECASE)
@@ -180,5 +188,5 @@ async def resolve_company_peppol(
     if extra_context:
         user_msg += f"\nAdditional Details: {extra_context}"
 
-    result = await peppol_agent.ainvoke({"messages": [("user", user_msg)]})
+    result = await _get_peppol_agent().ainvoke({"messages": [("user", user_msg)]})
     return result["structured_response"]

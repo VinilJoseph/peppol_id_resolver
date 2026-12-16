@@ -259,15 +259,34 @@ with tab_batch:
                             )
                             results[idx] = {**row, **match.model_dump()}
                         except Exception as exc:
-                            results[idx] = {
-                                **row,
-                                "input_company_name": name,
-                                "matched_company_name": None,
-                                "peppol_id": None,
-                                "country_code": effective_country,
-                                "confidence": "error",
-                                "notes": str(exc),
-                            }
+                            if use_llm:
+                                try:
+                                    fallback = await resolve_company_peppol(
+                                        name, effective_country, extra, use_llm=False
+                                    )
+                                    row_data = fallback.model_dump()
+                                    row_data["notes"] = f"LLM fallback ({type(exc).__name__}): {row_data['notes']}"
+                                    results[idx] = {**row, **row_data}
+                                except Exception as fb_exc:
+                                    results[idx] = {
+                                        **row,
+                                        "input_company_name": name,
+                                        "matched_company_name": None,
+                                        "peppol_id": None,
+                                        "country_code": effective_country,
+                                        "confidence": "error",
+                                        "notes": str(fb_exc),
+                                    }
+                            else:
+                                results[idx] = {
+                                    **row,
+                                    "input_company_name": name,
+                                    "matched_company_name": None,
+                                    "peppol_id": None,
+                                    "country_code": effective_country,
+                                    "confidence": "error",
+                                    "notes": str(exc),
+                                }
                         completed += 1
                         progress_bar.progress(min(completed / max(len(records), 1), 1.0))
                         status_text.caption(f"Resolved {completed} of {len(records)} companies...")
